@@ -30,6 +30,10 @@ playground.xcworkspace
 # .swiftpm
 
 .build/
+/out/
+.netrc
+.swiftpm/configuration/registries.json
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
 
 # CocoaPods
 #
