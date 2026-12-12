@@ -1,14 +1,6 @@
 // swift-tools-version: 6.4
 import PackageDescription
 
-// Swift implementation of the dactyl-cc OpenSCAD generator.
-//
-//   ScadKit      OpenSCAD shape tree + byte-exact .scad writer (no dependencies)
-//   KeyGeometry  glm-compatible float math, transforms, keys, switches, caps, connectors
-//   DactylCC     the dactyl keyboard design (key layout + case construction pipeline)
-//   DactylCLI    argument parsing and file I/O behind the `dactyl` executable
-//
-// None of the library targets depend on Foundation.
 let package = Package(
     name: "DactylCC",
     products: [
