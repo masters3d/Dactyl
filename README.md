@@ -16,7 +16,7 @@ in OpenSCAD.
 
 ## Web 3D viewer
 
-The [3D viewer](https://masters3d.github.io/Dactyl/) displays the default left-hand case. To view
+The [3D viewer](http://masters3d.com/Dactyl/) displays the default left-hand case. To view
 a custom design, generate its OpenSCAD file, open it in OpenSCAD, render it (F6), and export it as
 STL. Select that STL in the viewer; the file stays on your device.
 
@@ -32,6 +32,8 @@ If the viewer is missing or outdated, check the **GitHub Pages** workflow in the
    uploads `site` as the Pages artifact.
 3. If deployment is blocked, check the `github-pages` environment's protection rules and confirm
    that Pages uses **GitHub Actions**, not **Deploy from a branch**.
+4. The deployed link appears in the run summary and the `deploy` job log ("Evaluated environment
+   url"). Because the account uses a custom domain, the site is served from `masters3d.com`.
 
 ## Requirements
 
