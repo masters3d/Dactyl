@@ -6,12 +6,10 @@ import Glibc
 import Musl
 #endif
 
-/// C `printf`-compatible number formatting.
+/// C `printf`-compatible number formatting for generated OpenSCAD files.
 ///
-/// The C++ generator prints every coordinate with `fprintf("%.3f")`. To produce byte-identical
-/// files, `%.3f` is implemented with exact integer arithmetic (correctly rounded, ties-to-even,
-/// which is what glibc and Apple's libc do), and every other case is delegated to the platform's
-/// `vsnprintf`.
+/// `%.3f` is implemented with exact integer arithmetic (correctly rounded, ties-to-even), and other
+/// cases are delegated to the platform's `vsnprintf`.
 public enum CFormat {
     /// Equivalent to `printf("%.<precision>f", value)`.
     public static func fixed(_ value: Double, precision: Int = 3) -> String {

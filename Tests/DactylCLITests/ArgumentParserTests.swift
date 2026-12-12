@@ -45,8 +45,8 @@ final class ArgumentParserTests: XCTestCase {
             )
         )
         XCTAssertEqual(
-            try Invocation.parse(["digest", "--check", "golden.sha256"]),
-            Invocation(command: .digest, manifestToCheck: "golden.sha256")
+            try Invocation.parse(["digest", "--check", "manifest.sha256"]),
+            Invocation(command: .digest, manifestToCheck: "manifest.sha256")
         )
     }
 
@@ -72,7 +72,7 @@ final class ArgumentParserTests: XCTestCase {
             (["verify"], "verify needs the directory with the reference files"),
             (["list", "-o", "out"], "--output only applies to generate"),
             (["generate", "--stdout", "log.txt"], "--stdout only applies to verify"),
-            (["verify", "reference", "--check", "golden.sha256"], "--check only applies to digest"),
+            (["verify", "reference", "--check", "manifest.sha256"], "--check only applies to digest"),
             (
                 ["--no-intermediate", "--only", "validate_01_BowlKeysOnly"],
                 "unknown artifact 'validate_01_BowlKeysOnly' for these options; see 'dactyl list'"

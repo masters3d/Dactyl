@@ -1,14 +1,12 @@
-/// Build switches, mirroring the `constexpr` flags at the top of the C++ `dactyl.cc`, and the layout
-/// of the keys.
+/// Options that control the generated models and keyboard layout.
 public struct DactylOptions: Sendable, Equatable {
-    /// Only write `validate_00_test_keys.scad` with a few keys (C++ `kWriteTestKeys`).
+    /// Only write `validate_00_test_keys.scad` with a few keys.
     public var writeTestKeys: Bool
-    /// Add the key caps to the output for testing (C++ `kAddCaps`).
+    /// Add the key caps to the output for testing.
     public var addCaps: Bool
-    /// Where the keys go. With the classic bowl and the `.dactyl` or `.manuform` thumb cluster, the
-    /// generator writes the same files as the C++ program.
+    /// The placement of the keys.
     public var layout: KeyboardLayout
-    /// Write the `validate_*` files for every step of the way (C++ `kCreateIntermediateArtifacts`).
+    /// Write the `validate_*` files for intermediate geometry steps.
     public var createIntermediateArtifacts: Bool
 
     public init(
@@ -43,8 +41,7 @@ public struct DactylOptions: Sendable, Equatable {
         set { layout.bowl = newValue }
     }
 
-    /// The thumb cluster: `.dactyl` (the C++ `isDefaultDactlyThumbCluster = true`), `.manuform`, or
-    /// one of `ThumbClusterLayout.presets`.
+    /// The thumb cluster: `.dactyl`, `.manuform`, or one of `ThumbClusterLayout.presets`.
     public var thumbCluster: ThumbClusterLayout {
         get { layout.thumbCluster }
         set { layout.thumbCluster = newValue }

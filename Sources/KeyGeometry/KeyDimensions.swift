@@ -1,4 +1,4 @@
-/// Switch and key cap dimensions in mm (the constants at the top of the C++ `key.h`).
+/// Switch and key cap dimensions in millimeters.
 public enum KeyDimensions {
     public static let switchWidth: Double = 14.4
     public static let switchThickness: Double = 4

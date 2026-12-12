@@ -1,6 +1,6 @@
 import ScadKit
 
-/// The switch plate holder (C++ `MakeSwitch`). The top of the plate is at z = 0.
+/// The switch plate holder. The top of the plate is at z = 0.
 public func makeSwitch(addSideNub: Bool = true) -> Shape {
     typealias D = KeyDimensions
     var shapes: [Shape] = []

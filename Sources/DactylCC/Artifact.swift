@@ -15,8 +15,7 @@ public struct Artifact: Sendable {
     }
 }
 
-/// Everything a generator run produces: the artifacts in write order and the text the C++ program
-/// prints to stdout.
+/// Everything a generator run produces: its artifacts and log output.
 public struct DactylOutput: Sendable {
     public var artifacts: [Artifact]
     public var log: String
@@ -31,7 +30,7 @@ public struct DactylOutput: Sendable {
     }
 }
 
-/// Names of the generated files (without the `.scad` extension), as written by the C++ code.
+/// Names of the generated files (without the `.scad` extension).
 public enum ArtifactName {
     public static let testKeys = "validate_00_test_keys"
 

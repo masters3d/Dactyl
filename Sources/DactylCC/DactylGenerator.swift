@@ -1,4 +1,4 @@
-/// Generates the dactyl keyboard case, a port of the C++ `dactyl.cc` program.
+/// Generates the Dactyl keyboard case as OpenSCAD models.
 ///
 /// ```swift
 /// let output = DactylGenerator().generate()
@@ -17,8 +17,8 @@ public struct DactylGenerator: Sendable {
     /// `problems`; `geometryProblems()` are only reported, since the files are still worth a look.
     ///
     /// - Parameters:
-    ///   - log: receives the text the C++ program prints to stdout, in order.
-    ///   - emit: receives each artifact when the C++ program would write its file.
+    /// - log: receives generator messages in order.
+    /// - emit: receives each generated artifact.
     public func run(log: (String) -> Void, emit: (Artifact) -> Void) {
         let problems = options.layout.problems
         precondition(problems.isEmpty, "the layout has problems:\n" + problems.joined(separator: "\n"))

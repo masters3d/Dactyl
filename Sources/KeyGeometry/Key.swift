@@ -1,9 +1,8 @@
 import ScadKit
 
-/// A key switch placed in space (the C++ `scad::Key`).
+/// A key switch placed in space.
 ///
-/// Keys are reference types because layouts link them together through `KeyGrid` and parent keys,
-/// just like the `Key*` pointers in the C++ code.
+/// Keys are reference types because layouts link them through `KeyGrid` and parent keys.
 public final class Key {
     /// Used in debug output and wall point identifiers.
     public var name = ""
@@ -36,12 +35,12 @@ public final class Key {
         t.z = z
     }
 
-    /// Runs `body` on the key, for grouping configuration like the C++ `Configure` lambdas.
+    /// Applies a configuration closure to this key.
     public func configure(_ body: (Key) -> Void) {
         body(self)
     }
 
-    /// The first local transform; writing creates it if needed (C++ `t()`).
+    /// The first local transform. Setting it creates one when the list is empty.
     public var t: Transform {
         get { localTransforms.front }
         set { localTransforms.front = newValue }

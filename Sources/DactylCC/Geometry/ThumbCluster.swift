@@ -69,8 +69,8 @@ func zipperTriangles(_ first: [TransformList], _ second: [TransformList]) -> [[T
         } else if j == second.count - 1 {
             isAdvancingFirst = true
         } else {
-            isAdvancingFirst = GLM.length(firstPoints[i + 1] - secondPoints[j])
-                <= GLM.length(firstPoints[i] - secondPoints[j + 1])
+            isAdvancingFirst = FloatMath.length(firstPoints[i + 1] - secondPoints[j])
+                <= FloatMath.length(firstPoints[i] - secondPoints[j + 1])
         }
         if isAdvancingFirst {
             triangles.append([first[i], first[i + 1], second[j]])

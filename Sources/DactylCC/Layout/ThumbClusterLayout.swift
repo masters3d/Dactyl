@@ -3,7 +3,7 @@ import KeyGeometry
 /// The thumb keys: where they sit and how they're arranged.
 ///
 /// ```swift
-/// // Two columns of two keys, where the C++ manuform cluster sits.
+/// // Two columns of two keys at the manuform cluster's position.
 /// let thumbCluster = ThumbClusterLayout(
 ///     anchor: ThumbClusterLayout.manuform.anchor,
 ///     keys: .columns([ThumbColumn(0, 19), ThumbColumn(0, 19)])
@@ -20,16 +20,14 @@ public struct ThumbClusterLayout: Sendable, Equatable {
         self.keys = keys
     }
 
-    /// The C++ dactyl thumb cluster (`isDefaultDactlyThumbCluster = true`).
+    /// The built-in Dactyl thumb cluster.
     public static let dactyl = ThumbClusterLayout(anchor: classicAnchor(rotationZ: -21), keys: .classic(.dactyl))
 
-    /// The C++ thumb cluster closer to the dactyl manuform (`isDefaultDactlyThumbCluster = false`).
+    /// The built-in Manuform-style thumb cluster.
     public static let manuform = ThumbClusterLayout(anchor: classicAnchor(rotationZ: -33), keys: .classic(.manuform))
 
-    /// Where the C++ code puts the first thumb key. It is 6 mm further from the bowl than in the
-    /// original dactyl (along x and y because of the rotation), and z is 10 mm lower than 42.83
-    /// because the key cap offset isn't added. The C++ variable names don't match the axes:
-    /// `anchorThumbRotateX` is the z rotation, `anchorThumbRotateY` x and `anchorThumbRotateZ` y.
+    /// Placement of the first built-in thumb key. It is 6 mm further from the bowl than in the
+    /// original Dactyl, and 10 mm lower because the key cap offset isn't applied.
     public static func classicAnchor(rotationZ: Double) -> Placement {
         Placement(x: 60 + 6, y: -9.18 - 6, z: 32.83, rotationX: 12, rotationY: -4.5, rotationZ: rotationZ)
     }
@@ -84,14 +82,14 @@ public struct ThumbClusterLayout: Sendable, Equatable {
 
 /// How the thumb keys are arranged.
 public enum ThumbKeys: Sendable, Equatable {
-    /// One of the C++ thumb clusters, with its hand made plate, walls and bridge to the bowl.
+    /// A built-in thumb cluster with its plate, walls, and bridge to the bowl.
     case classic(ClassicThumbCluster)
     /// Columns of keys, left to right. The plate, the walls, the screws and the bridge to the bowl
     /// are worked out from where the keys are. `padding` is extra plate around the cluster.
     case columns([ThumbColumn], padding: Padding = Padding(top: 3, bottom: 3, left: 1, right: 3))
 }
 
-/// The thumb clusters of the C++ program.
+/// Built-in thumb cluster layouts.
 public enum ClassicThumbCluster: String, Sendable, Equatable, CaseIterable {
     /// Two keys in a row, then a column of three keys and one more key above the second key.
     case dactyl

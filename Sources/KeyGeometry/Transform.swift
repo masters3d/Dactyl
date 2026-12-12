@@ -1,6 +1,6 @@
 import ScadKit
 
-/// A rotation followed by a translation (the C++ `scad::Transform`).
+/// A rotation followed by a translation.
 ///
 /// Rotations are in degrees and applied in z, x, y order, then the translation is added.
 public struct Transform: Sendable, Equatable {
@@ -21,7 +21,7 @@ public struct Transform: Sendable, Equatable {
         self.rz = rz
     }
 
-    /// A translation (`Transform{x, y, z}` in C++).
+    /// Creates a translation.
     public init(_ x: Double, _ y: Double, _ z: Double) {
         self.init(x: x, y: y, z: z)
     }
@@ -60,17 +60,17 @@ public struct Transform: Sendable, Equatable {
         return result
     }
 
-    /// Transforms a point with glm float math, exactly like `Transform::Apply(const glm::vec3&)`.
+    /// Transforms a point using single-precision vector and matrix arithmetic.
     public func apply(_ point: Vec3) -> Vec3 {
-        var matrix = GLM.translate(.identity, translation)
-        matrix = GLM.rotate(matrix, GLM.radians(Float(ry)), Vec3(0, 1, 0))
-        matrix = GLM.rotate(matrix, GLM.radians(Float(rx)), Vec3(1, 0, 0))
-        matrix = GLM.rotate(matrix, GLM.radians(Float(rz)), Vec3(0, 0, 1))
+        var matrix = FloatMath.translate(.identity, translation)
+        matrix = FloatMath.rotate(matrix, FloatMath.radians(Float(ry)), Vec3(0, 1, 0))
+        matrix = FloatMath.rotate(matrix, FloatMath.radians(Float(rx)), Vec3(1, 0, 0))
+        matrix = FloatMath.rotate(matrix, FloatMath.radians(Float(rz)), Vec3(0, 0, 1))
         let transformed = matrix * Vec4(point.x, point.y, point.z, 1)
         return Vec3(transformed.x, transformed.y, transformed.z)
     }
 
-    /// The line printed by `Transform::description()`.
+    /// A formatted line describing this transform.
     public var descriptionLine: String {
         var line = "x:" + CFormat.fixed(x) + ", y:" + CFormat.fixed(y) + ", z:" + CFormat.fixed(z)
         line += ", rx:" + CFormat.fixed(rx) + ", ry:" + CFormat.fixed(ry) + ", rz:" + CFormat.fixed(rz)
@@ -78,14 +78,13 @@ public struct Transform: Sendable, Equatable {
     }
 }
 
-/// An ordered list of transforms applied first to last (the C++ `scad::TransformList`).
+/// An ordered list of transforms applied first to last.
 ///
 /// If a shape has been placed by a list and you want to rotate it in place, the new transform must
 /// be applied first, so use one of the "front" methods.
 ///
 /// The chainable builders (`translate`, `rotateX`, ...) return a new list and take `Float`
-/// arguments because the C++ methods take `float`: their arguments are rounded to single precision
-/// before being stored, which affects the generated coordinates.
+/// arguments, which are rounded to single precision before being stored.
 public struct TransformList: Sendable, Equatable {
     public var transforms: [Transform]
 
@@ -97,7 +96,7 @@ public struct TransformList: Sendable, Equatable {
         transforms.isEmpty
     }
 
-    /// The first transform. Writing to it on an empty list adds one (C++ `mutable_front()`).
+    /// The first transform. Setting it creates one when the list is empty.
     public var front: Transform {
         get { transforms.first ?? Transform() }
         set {
@@ -125,7 +124,7 @@ public struct TransformList: Sendable, Equatable {
         return result
     }
 
-    // MARK: Mutating (C++ AddTransform, AddTransformFront, Append, AppendFront)
+    // MARK: - Mutating
 
     public mutating func add(_ transform: Transform = Transform()) {
         transforms.append(transform)
@@ -209,7 +208,7 @@ public struct TransformList: Sendable, Equatable {
         addingFront(Transform(Double(x), Double(y), Double(z)))
     }
 
-    /// The lines printed by `TransformList::description()`.
+    /// Formatted lines describing the transforms.
     public var descriptionLines: String {
         transforms.map(\.descriptionLine).joined()
     }

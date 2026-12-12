@@ -26,12 +26,10 @@ public struct KeyboardLayout: Sendable, Equatable {
         self.thumbCluster = thumbCluster
     }
 
-    /// The C++ dactyl-cc keyboard. The generator writes the same files as the C++ program for it, and
-    /// for it with the `.manuform` thumb cluster.
+    /// The default Dactyl CC keyboard layout.
     public static let classic = KeyboardLayout()
 
-    /// The C++ origin. The starting height depends on the bowl's tilt (the anchor column's
-    /// `rotationY`); the C++ code raises it 3 mm for -15 degrees.
+    /// Origin for the classic layout. Its height accounts for the bowl's tilt.
     public static let classicOrigin = Placement(x: -20, y: -40, z: 3 + 3)
 
     /// What keeps the generator from building this layout; empty when nothing does.

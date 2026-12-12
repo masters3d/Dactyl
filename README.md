@@ -1,159 +1,98 @@
 # Dactyl CC Keyboard
 
-This keyboard and associated libraries take heavy inspiration from the
- [dactyl](https://github.com/adereth/dactyl-keyboard) and
-the [dactyl_manuform](https://github.com/abstracthat/dactyl-manuform) keyboards.
- Major thanks to Matthew Adereth and Tom Short for their work.
+A Dactyl-like, 3D-printable keyboard generator written in Swift. The design takes inspiration from
+the [Dactyl](https://github.com/adereth/dactyl-keyboard) and
+[Dactyl Manuform](https://github.com/abstracthat/dactyl-manuform) keyboards. Major thanks to
+Matthew Adereth and Tom Short for their work.
 
-The dactyl-cc keyboard takes a different approach to the structure of the code (and language)
- as well as being more similar in feel to the Kinesis Advantage 2.
+The Dactyl CC is similar in feel to the Kinesis Advantage 2. For a smaller version, see
+[Dactyl CC Mini](https://github.com/mjohns/dactyl-cc-mini).
 
-If you are interested in a smaller version see the [mini](https://github.com/mjohns/dactyl-cc-mini) version.
+For keyboard assembly, see the [build guide](guide/README.md). Any Dactyl build guide should also
+work, such as [this guide](https://medium.com/swlh/complete-idiot-guide-for-building-a-dactyl-manuform-keyboard-53454845b065).
 
-If you are interested in building it you can take a look at the [guide](guide/README.md). Any dactyl build guide you choose should work like [this one.](https://medium.com/swlh/complete-idiot-guide-for-building-a-dactyl-manuform-keyboard-53454845b065)
+![Dactyl CC keyboard](https://imgur.com/CUbPLZC.jpg)
 
-![image](https://imgur.com/CUbPLZC.jpg)
+## Requirements
 
-CMake is the preferred way to build and leads to the fastest recompilation times.
-```
-cd build
-./build.sh
-```
+Swift 6.4 or newer on Linux, or Xcode 27 on macOS. The package has no external dependencies.
 
-If you do not have cmake installed you can run the simple build script which just uses g++.
-```
-cd build
-./build_simple.sh
-```
+## Build and run
 
-You can generate an stl from the command line with the following command:
-```
-cd build
-// openscad -o ../things/left.stl left.scad
-make_things.sh
-```
-
-## Swift version
-
-`Sources/` and `Tests/` hold a Swift port of the generator. It writes the same `.scad` files as the
-C++ program, byte for byte, and prints the same log. It needs Swift 6.4 or newer on Linux
-(see https://www.swift.org/install/) or Xcode 27 on macOS, and has no dependencies, not even
-Foundation.
-
-```
-swift run -c release dactyl -o out                  # the files the C++ program writes
+```sh
+swift build -c release
+swift run -c release dactyl -o out
 swift run -c release dactyl --thumb-cluster manuform --caps -o out
 swift run -c release dactyl --bowl level-pinky --thumb-cluster five-keys -o out
-swift run -c release dactyl layouts                 # the bowls and thumb clusters to choose from
+swift run -c release dactyl layouts
 swift run -c release dactyl help
 ```
 
+The generator writes OpenSCAD (`.scad`) files to the selected output directory. You can export
+those files to STL using OpenSCAD.
+
 | Command | What it does |
 | --- | --- |
-| `dactyl [generate] [options]` | Writes the `.scad` files to `-o <dir>` (default `.`) and prints the C++ program's log. Warns on stderr about the problems `check` finds. |
-| `dactyl verify <dir> [options]` | Compares the generated files with the ones in `<dir>`, and the log with `<dir>/stdout.txt`. |
-| `dactyl digest [options] [--check <manifest>]` | Prints (or checks) the SHA-256 of every file, like `sha256sum *`. |
-| `dactyl list [options]` | Prints the names of the files that would be written. |
-| `dactyl check [options]` | Looks for problems with the case: walls that cross, keys outside the walls or on top of each other, switches that don't fit. |
-| `dactyl layouts` | Prints the bowls and thumb clusters to choose from. |
+| `dactyl [generate] [options]` | Generate the case models. The output directory defaults to `.`. |
+| `dactyl verify <dir> [options]` | Compare generated files with files in a directory. |
+| `dactyl digest [options] [--check <manifest>]` | Print or check SHA-256 digests of generated files. |
+| `dactyl list [options]` | List the files that would be generated. |
+| `dactyl check [options]` | Check for intersecting walls, misplaced keys, and switch-fit problems. |
+| `dactyl layouts` | List available bowls and thumb clusters. |
 
-The options match the `constexpr` flags at the top of `src/dactyl.cc`:
-* `--thumb-cluster dactyl|manuform` sets `isDefaultDactlyThumbCluster`.
-* `--caps` sets `kAddCaps`.
-* `--test-keys` sets `kWriteTestKeys`.
-* `--no-intermediate` turns off `kCreateIntermediateArtifacts`.
+Options:
 
-`--bowl <name>` and the other `--thumb-cluster` names pick layouts the C++ program doesn't have.
-The output matches the C++ program for the default bowl (`classic`) with the `dactyl` or `manuform`
-thumb cluster. `--only a,b` limits a command to some of the files.
+* `--thumb-cluster dactyl|manuform` selects a built-in thumb cluster.
+* `--caps` adds key caps to the models.
+* `--test-keys` generates a model containing test keys.
+* `--no-intermediate` skips intermediate validation models.
+* `--bowl <name>` and `--thumb-cluster <name>` select other available layouts.
+* `--only a,b` limits generation, verification, or digesting to selected files.
 
-### Changing the keyboard
+## Customize a layout
 
-A `KeyboardLayout` describes the keyboard as plain values: the bowl's columns, the thumb cluster, and
-where they sit. Change one and generate:
+A `KeyboardLayout` describes the bowl columns, thumb cluster, and their placement:
 
 ```swift
 var layout = KeyboardLayout.classic
-// The pinky columns as low as the ring finger column (the level-pinky preset).
 layout.bowl[column: "pinky"].height = .level(with: "ring")
 layout.bowl[column: "outer pinky"].height = .level(with: "pinky")
-// Generated thumb clusters are columns of keys, left to right, with key positions along each
-// column in millimeters. The plate, walls, screws and the bridge to the bowl follow the keys.
 layout.thumbCluster = ThumbClusterLayout(
     anchor: ThumbClusterLayout.manuform.anchor,
     keys: .columns([ThumbColumn(0, 19), ThumbColumn(0, 19), ThumbColumn(-9.5)])
 )
-print(layout.geometryProblems())  // [] when the case can be built
+
+print(layout.geometryProblems())
 let output = DactylGenerator(options: DactylOptions(layout: layout)).generate()
 ```
 
-To offer a layout on the command line, add a `LayoutPreset` to
-`Sources/DactylCC/Layout/Presets.swift`. `LayoutTests` checks that every bowl and thumb cluster
-preset builds a case without problems.
+To add a command-line layout, add a `LayoutPreset` in
+`Sources/DactylCC/Layout/Presets.swift`. The layout tests check that every preset builds a valid
+case.
 
-### Code structure
+## Swift package structure
 
-The package is split into layers, so the geometry can be used without the command line tool:
+* `ScadKit` provides OpenSCAD shapes and serialization.
+* `KeyGeometry` provides keys, transforms, switches, caps, and connectors.
+* `DactylCC` defines keyboard layouts and builds the case geometry.
+* `DactylCLI` and `dactyl` provide the command-line interface.
 
-* `ScadKit`: OpenSCAD shapes (`Shape`, `cube`, `hull`, `union`, ...) and a writer that formats them
-  exactly like `src/util/scad.cc`.
-* `KeyGeometry`: `Key`, transforms, connectors, and switch and cap models from `src/util`. It repeats
-  the glm float math operation by operation, so the numbers round the same way as in C++.
-* `DactylCC`: the keyboard itself, from `src/dactyl.cc` and `src/key_data.cc`.
-  * `Layout/`: `KeyboardLayout`, `BowlLayout`, `ThumbClusterLayout` and the presets.
-  * `Geometry/`: places the keys of a layout (`BowlBuilder`), builds the thumb clusters
-    (`ClassicThumbCluster` is the C++ code, `ColumnThumbCluster` works out the plate and walls from
-    the keys) and checks the result (`GeometryCheck`).
-  * `Case/`: builds the plate, the walls, the screw holes and the bottom from the placed keys.
-  * `DactylGenerator(options:).generate()` returns the models and the log.
-* `DactylCLI` and `dactyl`: argument parsing and the commands above.
+Run `swift test` for unit tests, layout validity checks, and physical key-position checks with a
+0.05 mm tolerance. The generated default layout is checked by its geometry, not by serialized
+OpenSCAD text or mesh triangulation.
 
-### Tests and parity
+CI runs the Swift build and tests on Linux as the primary check, with best-effort macOS coverage.
 
-`swift test` runs these checks:
-* Unit tests for each module.
-* The key helpers against output of the C++ code, in `Tests/KeyGeometryTests/Fixtures` (written by
-  `scripts/fixtures.cc`).
-* Every generated file against SHA-256 manifests of the C++ output, in
-  `Tests/DactylCLITests/Golden`.
+## Hardware and design
 
-`scripts/parity.sh` builds the C++ program for each combination of flags in its `variants` list,
-runs it and the Swift tool, and compares their output byte for byte. It also rebuilds the fixtures
-and the manifests and checks that the committed copies are current. `.github/workflows/swift.yml`
-runs the tests and this script with Swift 6.4 on Linux and macOS.
-
-### Making changes
-
-* **New features in Swift only:** put each one behind a new `DactylOptions` property (plus a flag in
-  `Sources/DactylCLI/ArgumentParser.swift`) whose default keeps the current behavior. The parity
-  tests keep checking the defaults, so the C++ output stays reproducible.
-* **Design changes in both languages:**
-  1. Edit `src/` and the matching Swift code.
-  2. Run `scripts/parity.sh` until the outputs match.
-  3. Run `scripts/parity.sh --update-goldens` and commit the updated manifests and fixtures.
-* **New output files:** add a name to `ArtifactName`.
-* **New flag combinations to check:** add a line to `variants` in `scripts/parity.sh` and a matching
-  test to `GoldenManifestTests`.
-* **New key or connector helpers:** add the same case to `scripts/fixtures.cc` and
-  `CppFixtureTests`.
-
-The external holder cutout design is taken from https://github.com/cykedev/dactyl-cc and is designed to for loligagger's external holder.
-
-Loligagger's external holder files:
+The external holder cutout is designed for loligagger's external holder:
 
 * [Promicro V1](https://dactyl.siskam.link/loligagger-external-holder-promicro-v1.stl)
 * [Promicro V2](https://dactyl.siskam.link/loligagger-external-holder-promicro-v2.stl)
 * [Elite-C V1](https://dactyl.siskam.link/loligagger-external-holder-elite-c-v1.stl)
 
-v2 changes:
-* Smoothed out back walls and walls around thumb cluster.
-* Merged https://github.com/cykedev/dactyl-cc for external holder.
-* Adjusted 'g' colum rotation from 10 to 4 degrees.
+![Dactyl CC keyboard](https://imgur.com/IP2UYYA.jpg)
+![Dactyl CC keyboard](https://imgur.com/LvZQUT4.jpg)
+![Dactyl CC keyboard](https://imgur.com/0AYtoey.jpg)
 
-v1 stl files are archived in the things folder. The source code can be viewed on the v1 git branch.
-
-![image](https://imgur.com/IP2UYYA.jpg)
-![image](https://imgur.com/LvZQUT4.jpg)
-![image](https://imgur.com/0AYtoey.jpg)
-
-[other images](https://imgur.com/a/jBbUXNx)
+See [other images](https://imgur.com/a/jBbUXNx).

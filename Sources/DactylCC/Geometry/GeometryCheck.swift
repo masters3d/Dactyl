@@ -12,7 +12,7 @@ enum GeometryCheck {
     /// How far past the inner edge of the walls a switch may reach. The walls are over 3 mm thick.
     static let wallTolerance: Double = 0.5
     /// How much the cut that clears the thumb plate may take off the top of a bowl key's plate, which is
-    /// 4 mm thick. The C++ layouts take 0.5 mm off a corner of key_4_4.
+    /// 4 mm thick. The classic layout trims 0.5 mm off a corner of key_4_4.
     static let clearanceTolerance: Double = 1
 
     static func problems(_ model: KeyboardModel) -> [String] {
@@ -97,7 +97,7 @@ enum GeometryCheck {
         let origin = clearanceOrigin.apply(Vec3.zero)
         let axes = [Vec3(1, 0, 0), Vec3(0, 1, 0), Vec3(0, 0, 1)].map { clearanceOrigin.apply($0) - origin }
         func local(_ point: Vec3) -> [Double] {
-            axes.map { Double(GLM.dot(point - origin, $0)) }
+            axes.map { Double(FloatMath.dot(point - origin, $0)) }
         }
 
         var problems: [String] = []

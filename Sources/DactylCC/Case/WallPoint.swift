@@ -11,7 +11,7 @@ public struct WallPoint {
 
     public var transforms: TransformList
     public var outDirection: Direction
-    // Single precision like the C++ struct; widened with double arithmetic when the wall is built.
+    // Keep source dimensions in single precision; widen only for wall calculations.
     public var extraDistance: Float
     public var extraWidth: Float
     /// Used to splice the bowl and thumb cluster walls together.

@@ -1,7 +1,7 @@
 import KeyGeometry
 import ScadKit
 
-/// One generator run: builds the case around the keys of a `KeyboardModel` (the C++ `main()`).
+/// One generator run: builds a case around the keys in a `KeyboardModel`.
 ///
 /// The steps live in extensions: `Pipeline+Bowl.swift`, `Pipeline+ThumbCluster.swift` and
 /// `Pipeline+Walls.swift`. The walls come from `CaseOutline`.
@@ -97,7 +97,7 @@ final class DactylPipeline {
         }
         var holderLocation = holderKey.topLeft().apply(Vec3.zero)
         holderLocation.z = -0.5
-        holderLocation.x = Float(Double(holderLocation.x) + 17.5)  // C++ `float += double`.
+        holderLocation.x = Float(Double(holderLocation.x) + 17.5)
         negativeShapes.append(holderHole.translate(holderLocation))
 
         // Subtracting is expensive to preview in OpenSCAD.
@@ -143,7 +143,7 @@ final class DactylPipeline {
     private func addScrewInserts(at screws: [WallPoint], to shapes: inout [Shape]) {
         let screwHeight: Double = 5
         let screwRadius = 4.4 / 2.0
-        // Holes for the screws are not subtracted yet; the C++ code builds and ignores them too.
+        // Screw insert geometry is generated separately from the bottom plate.
         let screwInsert = cylinder(screwHeight, screwRadius + 1.65, fn: 30).translateZ(screwHeight / 2)
         for wallPoint in screws {
             var location = wallPoint.transforms.apply(Vec3.zero)

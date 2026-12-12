@@ -1,7 +1,7 @@
-/// Renders shapes to OpenSCAD source, byte-for-byte identical to the C++ `scad::Shape::WriteToFile`.
+/// Renders shapes to OpenSCAD source.
 ///
 /// Blocks are written as `header {` / children indented by two spaces / `}`, leaves as a single line,
-/// and every number goes through the same printf conversions as the C++ code.
+/// with stable number formatting.
 public struct ScadWriter {
     public static let indentWidth = 2
 
@@ -91,7 +91,7 @@ public struct ScadWriter {
             text("color (\"")
             text(name)
             text("\", ")
-            fixed(alpha, precision: 6)  // The C++ code uses "%f" here.
+            fixed(alpha, precision: 6)
             text(")")
         case let .alpha(a):
             text("color (alpha = ")
@@ -287,7 +287,7 @@ public struct ScadWriter {
 }
 
 extension Shape {
-    /// The OpenSCAD source for this shape as UTF-8 bytes (what the C++ code writes to a file).
+    /// The OpenSCAD source for this shape as UTF-8 bytes.
     public func scadBytes() -> [UInt8] {
         var writer = ScadWriter()
         writer.write(self)

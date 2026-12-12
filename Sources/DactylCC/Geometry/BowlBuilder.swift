@@ -1,7 +1,7 @@
 import KeyGeometry
 import ScadKit
 
-/// Places the bowl keys of a `BowlLayout` (the C++ `KeyData` constructor).
+/// Places the bowl keys defined by a `BowlLayout`.
 enum BowlBuilder {
     enum RotationDirection {
         case up
@@ -15,8 +15,8 @@ enum BowlBuilder {
     /// The bowl keys in a grid with a row for every row index and a column for every layout column.
     /// Slots outside a column's rows are empty. Keys are named `key_<row>_<column>`.
     ///
-    /// - Parameter log: receives the text the C++ constructor prints (only when a column angle has to
-    ///   be searched for because its radius has no precomputed value).
+    /// - Parameter log: receives messages when a column angle must be searched for because its radius
+    ///   has no precomputed value.
     static func placeKeys(_ layout: BowlLayout, origin: TransformList, log: (String) -> Void) -> KeyGrid {
         guard let order = layout.placementOrder(), let anchor = layout.anchorIndex else {
             preconditionFailure("the bowl layout has problems: \(layout.problems)")
@@ -129,7 +129,7 @@ enum BowlBuilder {
     }
 
     /// Local transforms that rotate a key about the x axis, around a circle of `radius` below the key
-    /// cap tip, until it has moved `distance` in a straight line (C++ `GetXAxisRotatedKey`).
+    /// cap tip, until it has moved `distance` in a straight line along the rotated x-axis.
     static func xAxisRotatedTransforms(
         radius: Double,
         _ direction: RotationDirection,
@@ -165,7 +165,7 @@ enum BowlBuilder {
                 .rotateX(Float(rotationDirection * degrees))
                 .translateZ(Float(radius))
             let point = transforms.apply(Vec3.zero)
-            let currentDistance = GLM.length(point)
+            let currentDistance = FloatMath.length(point)
             if Double(currentDistance) > distance {
                 if !isFirst {
                     log("Cumputed degrees \(CFormat.fixed(degrees)) for radius \(CFormat.fixed(radius))\n")

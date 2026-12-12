@@ -17,7 +17,7 @@ public struct GridCorner {
     }
 }
 
-/// A row-major grid of keys with optional holes (the C++ `scad::KeyGrid`).
+/// A row-major grid of keys with optional holes.
 public struct KeyGrid {
     public var rows: [[Key?]]
 

@@ -1,7 +1,7 @@
 import KeyGeometry
 import ScadKit
 
-/// The C++ thumb clusters, with their hand made plate, walls and bridge to the bowl.
+/// Built-in thumb clusters with their hand-built plate, walls, and bridge to the bowl.
 final class ClassicThumbClusterGeometry: ThumbClusterGeometry {
     let style: ClassicThumbCluster
 

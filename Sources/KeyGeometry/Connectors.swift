@@ -1,6 +1,6 @@
 import ScadKit
 
-/// The small post that is hulled between key corners to build the plate (C++ `GetPostConnector`).
+/// The small post hulled between key corners to build the plate.
 public func postConnector() -> Shape {
     PostConnector.shape
 }
@@ -10,7 +10,7 @@ private enum PostConnector {
 }
 
 extension Shape {
-    /// Translates by a glm vector (C++ `Shape::Translate(const Vec3&)`).
+    /// Translates by a vector.
     public func translate(_ v: Vec3) -> Shape {
         translate(Double(v.x), Double(v.y), Double(v.z))
     }

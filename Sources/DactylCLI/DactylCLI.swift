@@ -1,8 +1,7 @@
 import DactylCC
 import ScadKit
 
-/// The `dactyl` command line tool: an adaptation layer that runs `DactylGenerator` and writes or
-/// checks the same files as the C++ program.
+/// The `dactyl` command line tool for generating and checking OpenSCAD files.
 public enum DactylCLI {
     public enum ExitCode {
         public static let success: Int32 = 0
@@ -21,9 +20,7 @@ public enum DactylCLI {
                dactyl layouts
                dactyl help
 
-        Generates the dactyl-cc keyboard case as OpenSCAD files. With the classic bowl and
-        the dactyl or manuform thumb cluster, the files are byte for byte the same as the
-        C++ dactyl-cc program built with the same flags.
+        Generates the dactyl-cc keyboard case as OpenSCAD files.
 
         COMMANDS:
           generate             Write the .scad files and print the generator log (default).
@@ -41,11 +38,11 @@ public enum DactylCLI {
         OPTIONS:
           --bowl <name>        The keys under the fingers (default: classic).
           --thumb-cluster <name>
-                               The thumb keys (default: dactyl). manuform is the other C++
+                               The thumb keys (default: dactyl). manuform is the other built-in
                                thumb cluster; see 'dactyl layouts' for the rest.
-          --caps               Add the key caps to the models (C++ kAddCaps).
-          --test-keys          Only write validate_00_test_keys.scad (C++ kWriteTestKeys).
-          --no-intermediate    Skip the validate_* files (C++ kCreateIntermediateArtifacts).
+          --caps               Add key caps to the models.
+          --test-keys          Only write validate_00_test_keys.scad.
+          --no-intermediate    Skip the validate_* files.
           --only <names>       Comma separated file names to write, verify or digest.
           -o, --output <dir>   generate: directory for the .scad files (default: .).
           --stdout <file>      verify: file with the expected log.
@@ -165,7 +162,7 @@ public enum DactylCLI {
                 output("MISSING   \(fileName): \(failure)\n")
                 return
             }
-            guard let difference = Parity.firstDifference(expected: expected, actual: actual) else {
+            guard let difference = ArtifactVerification.firstDifference(expected: expected, actual: actual) else {
                 if !invocation.quiet {
                     output("ok        \(fileName)\n")
                 }
@@ -188,7 +185,7 @@ public enum DactylCLI {
             }
         )
 
-        let defaultLogPath = FileSystem.joinPath(referenceDirectory, Parity.logFileName)
+        let defaultLogPath = FileSystem.joinPath(referenceDirectory, ArtifactVerification.logFileName)
         if let logPath = invocation.stdoutReference ?? (FileSystem.isFile(defaultLogPath) ? defaultLogPath : nil) {
             check("log (\(logPath))", expectedPath: logPath, actual: Array(log.utf8))
         }
@@ -204,15 +201,17 @@ public enum DactylCLI {
     private static func digest(_ invocation: Invocation, output: (String) -> Void, error: (String) -> Void)
         -> Int32
     {
-        let entries = Parity.manifest(options: invocation.options, including: invocation.includes)
+        let entries = ArtifactVerification.manifest(options: invocation.options, including: invocation.includes)
         guard let manifestPath = invocation.manifestToCheck else {
-            output(Parity.formatManifest(entries))
+            output(ArtifactVerification.formatManifest(entries))
             return ExitCode.success
         }
 
-        let expected: [Parity.ManifestEntry]
+        let expected: [ArtifactVerification.ManifestEntry]
         do {
-            expected = try Parity.parseManifest(String(decoding: FileSystem.readFile(manifestPath), as: UTF8.self))
+            expected = try ArtifactVerification.parseManifest(
+                String(decoding: FileSystem.readFile(manifestPath), as: UTF8.self)
+            )
         } catch let failure {
             error("error: \(failure)\n")
             return ExitCode.failure
@@ -221,7 +220,7 @@ public enum DactylCLI {
         let selected = invocation.only == nil
             ? expected
             : expected.filter { entry in entries.contains { $0.fileName == entry.fileName } }
-        let problems = Parity.compareManifests(expected: selected, actual: entries)
+        let problems = ArtifactVerification.compareManifests(expected: selected, actual: entries)
         for problem in problems {
             output("DIFFERENT \(problem)\n")
         }

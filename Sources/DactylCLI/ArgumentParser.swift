@@ -3,7 +3,7 @@ import DactylCC
 /// A parsed `dactyl` command line.
 public struct Invocation: Equatable, Sendable {
     public enum Command: String, CaseIterable, Sendable {
-        /// Write the .scad files and print the generator log (the C++ program's behavior).
+        /// Write the .scad files and print the generator log.
         case generate
         /// Compare the generated files with a directory of reference files.
         case verify

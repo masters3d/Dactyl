@@ -13,6 +13,39 @@ final class LayoutTests: XCTestCase {
         }
     }
 
+    func testClassicHomeRowPositionsStayWithinPhysicalTolerance() {
+        let expected = [
+            Vec3(-55.98, 4.06, 17.07),
+            Vec3(-35.41, 4.06, 20.70),
+            Vec3(-12.17, 10.23, 9.20),
+            Vec3(8.99, 10.32, 9.21),
+            Vec3(26.43, 9.37, 24.53),
+            Vec3(44.74, 8.06, 34.74),
+        ]
+        let actual = homeRowSwitchTops(.classic)
+        XCTAssertEqual(actual.count, expected.count)
+
+        for (index, (position, reference)) in zip(actual, expected).enumerated() {
+            XCTAssertEqual(position.x, reference.x, accuracy: 0.05, "column \(index) x")
+            XCTAssertEqual(position.y, reference.y, accuracy: 0.05, "column \(index) y")
+            XCTAssertEqual(position.z, reference.z, accuracy: 0.05, "column \(index) z")
+        }
+    }
+
+    func testCustomBowlColumnPlacementChangesGeometry() {
+        let classic = homeRowSwitchTops(.classic)
+        var bowl = BowlLayout.classic
+        bowl[column: "index"].position.x += 2
+        let customized = homeRowSwitchTops(bowl)
+
+        for column in 0..<4 {
+            XCTAssertEqual(classic[column].x, customized[column].x, accuracy: 0.05, "column \(column)")
+        }
+        XCTAssertGreaterThan(abs(customized[4].x - classic[4].x), 1.5)
+        XCTAssertGreaterThan(abs(customized[5].x - classic[5].x), 1.5)
+        XCTAssertEqual(KeyboardLayout(bowl: bowl).geometryProblems(), [])
+    }
+
     func testLevelPinkyMovesBothPinkyColumnsStraightDownToTheRingColumn() throws {
         let classic = homeRowSwitchTops(.classic)
         let level = homeRowSwitchTops(try XCTUnwrap(BowlLayout.preset(named: "level-pinky")))

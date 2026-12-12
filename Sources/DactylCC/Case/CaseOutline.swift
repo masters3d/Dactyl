@@ -14,7 +14,7 @@ struct BowlOutline {
     /// the key two keys left of the empty bottom right corner.
     var reentryID: String
 
-    /// The C++ `CreateWallPointsForBowlKeys`.
+    /// Builds wall points around the keys in the bowl.
     init(grid: KeyGrid) {
         let directionTopRowIsUp = WallPoint.Direction.up
         let directionBottomRowIsDown = WallPoint.Direction.down
@@ -211,7 +211,7 @@ struct CaseOutline {
     /// Where the bottom plate screws go.
     var screws: [WallPoint]
 
-    /// The C++ `ConnectBowlKeysAndThumbClusterWallPosts`.
+    /// Joins bowl and thumb-cluster wall points.
     init(bowl: BowlOutline, thumb: ThumbOutline) {
         var wallPoints: [WallPoint] = []
         var entryScrews: [WallPoint] = []
@@ -245,8 +245,7 @@ struct CaseOutline {
         for each in bowl.wallPoints {
             if each.uniqueID == bowl.reentryID {
                 isIncludedBowl = true
-                // The C++ code passes the extra width and distance swapped; only the transforms
-                // matter for a screw location.
+                // Only the transforms matter for a screw location.
                 reentryScrews.append(
                     WallPoint(
                         each.transforms.translateX(-3).translateY(-2),
@@ -263,7 +262,7 @@ struct CaseOutline {
         }
 
         self.wallPoints = wallPoints
-        // In the order the C++ code adds them.
+        // Keep screws grouped by the part of the outline they belong to.
         screws = bowl.screws + thumb.screws + entryScrews + reentryScrews
     }
 }

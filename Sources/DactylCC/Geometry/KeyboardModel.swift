@@ -10,7 +10,7 @@ final class KeyboardModel {
 
     /// Places the keys of `layout`.
     ///
-    /// - Parameter log: receives the text the C++ program prints while placing the bowl keys.
+    /// - Parameter log: receives messages emitted while placing the bowl keys.
     convenience init(layout: KeyboardLayout, log: (String) -> Void) {
         self.init(layout: layout, grid: BowlBuilder.placeKeys(layout.bowl, origin: layout.originTransforms, log: log))
     }

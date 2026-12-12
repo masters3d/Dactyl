@@ -36,7 +36,7 @@ extension DactylPipeline {
 
             var outVector = p2 - p
             outVector.z = 0
-            let inVector = -1 * GLM.normalize(outVector)
+            let inVector = -1 * FloatMath.normalize(outVector)
 
             let width = Float(3.3 + Double(point.extraWidth))
             let s2 = hull(cube(0.1).translate(p2), cube(0.1).translate(p2 + width * inVector))

@@ -1,7 +1,7 @@
 import ScadKit
 import XCTest
 
-/// The expected text is what the C++ `scad::Shape::WriteToFile` writes for the same shape.
+/// Checks the OpenSCAD text generated for representative shapes.
 final class ScadWriterTests: XCTestCase {
     private let unitCube = cube(1)
     private let unitCubeLine = "cube (size = [ 1.000, 1.000, 1.000], center = true);"

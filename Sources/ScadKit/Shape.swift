@@ -1,11 +1,10 @@
 /// An immutable OpenSCAD shape tree.
 ///
-/// Shapes are cheap to copy and share structure, exactly like the reference-counted closures of
-/// the C++ `scad::Shape`. Build them with the free functions (`cube`, `hull`, `union`, ...) and the
+/// Shapes are cheap to copy and share structure. Build them with the free functions (`cube`, `hull`, `union`, ...) and the
 /// modifier methods (`translate`, `rotateX`, `color`, ...), then render with `scadString()` or
 /// `ScadWriter`.
 public indirect enum Shape: Sendable, Equatable {
-    /// Renders nothing (the C++ default-constructed `Shape`).
+    /// Renders nothing.
     case empty
     /// A leaf statement such as `cube (...);`.
     case primitive(Primitive)
