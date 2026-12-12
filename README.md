@@ -20,8 +20,18 @@ The [3D viewer](https://masters3d.github.io/Dactyl/) displays the default left-h
 a custom design, generate its OpenSCAD file, open it in OpenSCAD, render it (F6), and export it as
 STL. Select that STL in the viewer; the file stays on your device.
 
-The GitHub Pages workflow builds the default mesh and deploys the site on pushes to `master`.
-In repository settings, configure Pages to use **GitHub Actions** as its source.
+The GitHub Pages workflow builds the default mesh and deploys the site on pushes to `main`.
+In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**. Publishing
+directly from a branch does not run the mesh generation or publish the `site` directory as the
+site root.
+
+If the viewer is missing or outdated, check the **GitHub Pages** workflow in the **Actions** tab:
+
+1. Confirm the change was pushed to `main`, or run the workflow manually using **Run workflow**.
+2. Check the build and deploy job logs for errors; the build generates `product_left.stl` and
+   uploads `site` as the Pages artifact.
+3. If deployment is blocked, check the `github-pages` environment's protection rules and confirm
+   that Pages uses **GitHub Actions**, not **Deploy from a branch**.
 
 ## Requirements
 
