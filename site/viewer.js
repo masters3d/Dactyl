@@ -5,6 +5,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 const container = document.querySelector('#viewer');
 const status = document.querySelector('#status');
 const input = document.querySelector('#model');
+const preset = document.querySelector('#preset');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setClearColor(0xdce5eb);
@@ -60,17 +61,21 @@ function showModel(data, name) {
   status.textContent = `Showing ${name}`;
 }
 
-async function loadDefault() {
+async function loadPreset() {
   const current = ++request;
+  const name = preset.selectedOptions[0].textContent.toLowerCase();
+  status.textContent = `Loading the ${name}…`;
   try {
-    const response = await fetch('product_left.stl');
-    if (!response.ok) throw new Error('Default model could not be downloaded.');
+    const response = await fetch(`${preset.value}.stl`);
+    if (!response.ok) throw new Error('The model could not be downloaded.');
     const data = await response.arrayBuffer();
-    if (current === request) showModel(data, 'default left-hand case');
+    if (current === request) showModel(data, `the ${name}`);
   } catch (error) {
-    if (current === request) status.textContent = `Could not load the default model: ${error.message} Open an STL file instead.`;
+    if (current === request) status.textContent = `Could not load the ${name}: ${error.message} Open an STL file instead.`;
   }
 }
+
+preset.addEventListener('change', loadPreset);
 
 input.addEventListener('change', async () => {
   const file = input.files[0];
@@ -102,4 +107,4 @@ function animate() {
 }
 
 animate();
-loadDefault();
+loadPreset();

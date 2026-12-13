@@ -18,13 +18,20 @@
 <body>
   <main>
     <h1>Dactyl 3D viewer</h1>
-    <p>Explore the default left-hand case or open an STL exported from your own design.</p>
+    <p>Explore the prebuilt cases or open an STL exported from your own design.</p>
     <div class="controls">
+      <label for="preset">Model</label>
+      <select id="preset">
+        <option value="product_left">Left case</option>
+        <option value="product_right">Right case</option>
+        <option value="product_left_bottom">Left bottom plate</option>
+        <option value="product_right_bottom">Right bottom plate</option>
+      </select>
       <label for="model">Open an STL file</label>
       <input id="model" type="file" accept=".stl,model/stl">
       <button id="reset" type="button">Reset view</button>
     </div>
-    <p id="status" role="status">Loading the default case…</p>
+    <p id="status" role="status">Loading…</p>
     <div id="viewer" aria-label="Interactive 3D model"></div>
     <p>Drag to rotate, scroll or pinch to zoom, and right-drag to pan.</p>
     <p>Generate a custom case with the <a href="https://github.com/masters3d/Dactyl#run-the-generator">Dactyl CLI</a>,
