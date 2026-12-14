@@ -28,6 +28,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Validate YAML files
+        run: |
+          ruby -e '
+            require "yaml"
+            files = IO.popen(["git", "ls-files", "-z", "--", "*.yml", "*.yaml"], &:read).split("\0")
+            files.each { |path| YAML.parse_file(path) }
+          '
+
       - name: Swift version
         run: swift --version
 

@@ -44,4 +44,5 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
       - name: Show the viewer link
-        run: echo "3D viewer: ${{ steps.deployment.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "3D viewer: ${{ steps.deployment.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
